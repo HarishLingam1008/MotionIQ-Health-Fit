@@ -22,7 +22,7 @@ class AppTheme {
       surface: lightSurface,
     ),
     scaffoldBackgroundColor: lightBackground,
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       color: lightSurface,
@@ -47,7 +47,7 @@ class AppTheme {
       surface: darkSurface,
     ),
     scaffoldBackgroundColor: darkBackground,
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       color: darkSurface,
