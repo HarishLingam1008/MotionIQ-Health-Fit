@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Allowlist only local workout history and non-sensitive tracking preferences.
+         Session/auth state (motion_iq_session.xml) is intentionally excluded. -->
+    <include domain="database" path="motioniq_db" />
+    <include domain="sharedpref" path="motioniq_tracking_prefs.xml" />
+    <include domain="sharedpref" path="motioniq_pedometer_prefs.xml" />
+</full-backup-content>
