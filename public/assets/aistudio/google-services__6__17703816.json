@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1021970209943",
+    "project_id": "motion-iq-61e16",
+    "storage_bucket": "motion-iq-61e16.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1021970209943:android:4d7a7383f29e45716e1dd2",
+        "android_client_info": {
+          "package_name": "com.aistudio.healthyfit.puxrks"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1021970209943-rj19ilk9ahtqlng5v4cno8gqbu99up9e.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.healthyfit.puxrks",
+            "certificate_hash": "2ce2fc67887dd266c447d9df7e4e4a9b93f84c52"
+          }
+        },
+        {
+          "client_id": "1021970209943-bq8sisojjaq74pjiov28casq7mnu019i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBB1Gw1RFmxkEOHV6rGwJw59OIPi2ODfbQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1021970209943-bq8sisojjaq74pjiov28casq7mnu019i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
