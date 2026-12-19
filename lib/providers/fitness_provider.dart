@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/user_profile.dart';
 import '../models/daily_activity.dart';
@@ -80,6 +81,7 @@ class FitnessNotifier extends StateNotifier<FitnessState> {
   String get todayDate => _repo.todayDate;
 
   Future<void> loadInitialData() async {
+    debugPrint('[MotionIQ:Storage] Loading local fitness data...');
     try {
       final profile = await _repo.getUserProfile();
       final todayAct = await _repo.getTodayActivity();
@@ -98,8 +100,9 @@ class FitnessNotifier extends StateNotifier<FitnessState> {
         isDarkMode: darkMode,
         notificationsEnabled: notifs,
       );
-    } catch (_) {
-      // Keep default state if browser storage is unavailable
+      debugPrint('[MotionIQ:Storage] Local fitness data loaded.');
+    } catch (e) {
+      debugPrint('[MotionIQ:Storage] Local storage unavailable during startup: $e');
     }
   }
 

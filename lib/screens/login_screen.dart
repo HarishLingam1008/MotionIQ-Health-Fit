@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import '../main.dart' show firebaseInitErrorProvider;
+import '../main.dart' show firebaseInitErrorProvider, startupProvider;
 import '../providers/auth_provider.dart';
 import '../utils/app_theme.dart';
 
@@ -12,6 +12,7 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authControllerState = ref.watch(authControllerProvider);
     final authController = ref.read(authControllerProvider.notifier);
+    final startupState = ref.watch(startupProvider);
     final firebaseInitError = ref.watch(firebaseInitErrorProvider);
     final bannerError = authControllerState.errorMessage ?? firebaseInitError;
 
@@ -101,31 +102,50 @@ class LoginScreen extends ConsumerWidget {
                               color: Theme.of(context).colorScheme.errorContainer,
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Row(
+                            child: Column(
                               children: [
-                                Icon(
-                                  Icons.error_outline_rounded,
-                                  color: Theme.of(context).colorScheme.error,
-                                  size: 20,
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline_rounded,
+                                      color: Theme.of(context).colorScheme.error,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        bannerError,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onErrorContainer,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    bannerError,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onErrorContainer,
+                                if (firebaseInitError != null &&
+                                    !startupState.isInitializing) ...[
+                                  const SizedBox(height: 8),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton.icon(
+                                      onPressed: () => ref
+                                          .read(startupProvider.notifier)
+                                          .initialize(isRetry: true),
+                                      icon: const Icon(Icons.refresh_rounded, size: 16),
+                                      label: const Text('Retry'),
                                     ),
                                   ),
-                                ),
+                                ],
                               ],
                             ),
                           ),
                         ],
 
-                        if (authControllerState.isLoading) ...[
+                        if (authControllerState.isLoading ||
+                            startupState.isInitializing) ...[
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
                             child: Column(

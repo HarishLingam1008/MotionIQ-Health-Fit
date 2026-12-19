@@ -1,11 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
   static const String _webClientId =
       '759280009859-ceglqtg85m6pi07d7vquhogri4t3q9s4.apps.googleusercontent.com';
+  static const Duration _authTimeout = Duration(seconds: 15);
 
   FirebaseAuth? get _auth =>
       Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null;
@@ -38,6 +39,7 @@ class AuthService {
         final provider = GoogleAuthProvider();
         provider.addScope('email');
         provider.addScope('profile');
+        debugPrint('[MotionIQ:Auth] Launching Firebase Web Google popup sign-in.');
         return await auth.signInWithPopup(provider);
       }
 
@@ -53,7 +55,7 @@ class AuthService {
         idToken: googleAuth.idToken,
       );
 
-      return await auth.signInWithCredential(credential);
+      return await auth.signInWithCredential(credential).timeout(_authTimeout);
     } on FirebaseAuthException catch (e) {
       throw 'FirebaseException (${e.code}): ${e.message ?? e.toString()}';
     } catch (e) {
@@ -68,7 +70,7 @@ class AuthService {
     }
 
     try {
-      return await auth.signInAnonymously();
+      return await auth.signInAnonymously().timeout(_authTimeout);
     } on FirebaseAuthException catch (e) {
       throw 'FirebaseException (${e.code}): ${e.message ?? e.toString()}';
     } catch (e) {

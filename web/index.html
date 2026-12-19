@@ -68,6 +68,20 @@
       line-height: 1.5;
       text-align: center;
     }
+    #motioniq-retry {
+      display: none;
+      padding: 10px 22px;
+      border: none;
+      border-radius: 12px;
+      background-color: #00E676;
+      color: #0B1220;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #motioniq-retry:hover {
+      background-color: #29F08A;
+    }
     @keyframes motioniq-spin {
       to { transform: rotate(360deg); }
     }
@@ -78,44 +92,99 @@
     <div class="motioniq-spinner" id="motioniq-spinner"></div>
     <div id="motioniq-status">Loading MotionIQ...</div>
     <div id="motioniq-error"></div>
+    <button id="motioniq-retry" type="button" onclick="window.location.reload()">Retry</button>
   </div>
 
   <script>
-    window.addEventListener('flutter-first-frame', function () {
-      var loader = document.getElementById('motioniq-loader');
-      if (loader) {
-        loader.classList.add('hidden');
-        setTimeout(function () { loader.remove(); }, 300);
-      }
-    });
+    (function () {
+      var flutterReady = false;
+      var timeoutHandle = null;
 
-    window.addEventListener('error', function (event) {
-      var errEl = document.getElementById('motioniq-error');
-      var statusEl = document.getElementById('motioniq-status');
-      var spinnerEl = document.getElementById('motioniq-spinner');
-      if (errEl && event && event.message) {
-        errEl.style.display = 'block';
-        errEl.textContent = 'Startup error: ' + event.message;
-        if (statusEl) statusEl.textContent = 'MotionIQ could not finish loading.';
-        if (spinnerEl) spinnerEl.style.display = 'none';
+      function hideLoader() {
+        flutterReady = true;
+        if (timeoutHandle) {
+          clearTimeout(timeoutHandle);
+          timeoutHandle = null;
+        }
+        var loader = document.getElementById('motioniq-loader');
+        if (loader) {
+          loader.classList.add('hidden');
+          setTimeout(function () {
+            if (loader.parentNode) loader.parentNode.removeChild(loader);
+          }, 300);
+        }
       }
-    });
 
-    window.addEventListener('unhandledrejection', function (event) {
-      var errEl = document.getElementById('motioniq-error');
-      var statusEl = document.getElementById('motioniq-status');
-      var spinnerEl = document.getElementById('motioniq-spinner');
-      var reason = event && event.reason ? String(event.reason) : 'Unknown async error';
-      if (errEl) {
-        errEl.style.display = 'block';
-        errEl.textContent = 'Startup error: ' + reason;
-        if (statusEl) statusEl.textContent = 'MotionIQ encountered a startup issue.';
+      function showStartupError(title, detail) {
+        if (flutterReady) return;
+        if (timeoutHandle) {
+          clearTimeout(timeoutHandle);
+          timeoutHandle = null;
+        }
+        var statusEl = document.getElementById('motioniq-status');
+        var errEl = document.getElementById('motioniq-error');
+        var spinnerEl = document.getElementById('motioniq-spinner');
+        var retryEl = document.getElementById('motioniq-retry');
+
+        if (statusEl) statusEl.textContent = title;
+        if (errEl) {
+          errEl.style.display = 'block';
+          errEl.textContent = detail;
+        }
         if (spinnerEl) spinnerEl.style.display = 'none';
+        if (retryEl) retryEl.style.display = 'inline-block';
       }
-    });
+
+      window.addEventListener('flutter-first-frame', function () {
+        console.info('[MotionIQ:Web] flutter-first-frame received.');
+        hideLoader();
+      });
+
+      window.addEventListener('error', function (event) {
+        if (!flutterReady) {
+          var msg = (event && event.message) ? event.message : 'Script failed to load.';
+          console.error('[MotionIQ:Web] Startup error:', msg);
+          showStartupError('MotionIQ failed to start', msg);
+        }
+      });
+
+      window.addEventListener('unhandledrejection', function (event) {
+        if (!flutterReady) {
+          var reason = event && event.reason ? String(event.reason) : 'Unhandled startup promise rejection.';
+          console.error('[MotionIQ:Web] Startup rejection:', reason);
+          showStartupError('MotionIQ startup issue', reason);
+        }
+      });
+
+      // Expose bootstrap script error handler globally
+      window.__motioniqBootstrapError = function (src) {
+        console.error('[MotionIQ:Web] Failed to load bootstrap script:', src);
+        showStartupError(
+          'MotionIQ bundle could not be loaded',
+          'Missing or blocked script: ' + src + '. Rebuild with `flutter build web --release --base-href /` and verify build/web files on Vercel.'
+        );
+      };
+
+      // Fail loudly with diagnostics and Retry button if Flutter never renders a first frame
+      timeoutHandle = setTimeout(function () {
+        if (!flutterReady) {
+          console.error('[MotionIQ:Web] Timed out waiting for flutter-first-frame (15s).');
+          showStartupError(
+            'MotionIQ is taking longer than expected',
+            'The Flutter engine did not render the first frame within 15 seconds. Open browser DevTools Console/Network to check for failed requests (flutter_bootstrap.js, main.dart.js, or canvaskit).'
+          );
+        }
+      }, 15000);
+
+      console.info('[MotionIQ:Web] Loading flutter_bootstrap.js...');
+    })();
   </script>
 
   <!-- Modern Flutter Web bootstrap (generated by `flutter build web`) -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script
+    src="flutter_bootstrap.js"
+    async
+    onerror="window.__motioniqBootstrapError('flutter_bootstrap.js')"
+  ></script>
 </body>
 </html>

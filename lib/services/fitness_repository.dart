@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_profile.dart';
@@ -15,27 +17,34 @@ class FitnessRepository {
   static const String _keyAchievements = 'motioniq_achievements';
   static const String _keyDarkMode = 'motioniq_dark_mode';
   static const String _keyNotifications = 'motioniq_notifications';
+  static const Duration _prefsTimeout = Duration(seconds: 4);
+
+  Future<SharedPreferences> _getPrefs() async {
+    return SharedPreferences.getInstance().timeout(_prefsTimeout);
+  }
 
   String get todayDate => DateFormat('yyyy-MM-dd').format(DateTime.now());
 
   Future<UserProfile> getUserProfile() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final jsonString = prefs.getString(_keyProfile);
     if (jsonString != null) {
       try {
         return UserProfile.fromJson(jsonDecode(jsonString));
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('[MotionIQ:Storage] Failed to decode profile: $e');
+      }
     }
     return UserProfile.defaultProfile();
   }
 
   Future<void> saveUserProfile(UserProfile profile) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.setString(_keyProfile, jsonEncode(profile.toJson()));
   }
 
   Future<DailyActivity> getTodayActivity() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final jsonString = prefs.getString(_keyDaily + todayDate);
     if (jsonString != null) {
       try {
@@ -53,12 +62,12 @@ class FitnessRepository {
   }
 
   Future<void> saveDailyActivity(DailyActivity activity) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.setString(_keyDaily + activity.date, jsonEncode(activity.toJson()));
   }
 
   Future<List<MealLog>> getTodayMeals() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final jsonString = prefs.getString(_keyMeals + todayDate);
     if (jsonString != null) {
       try {
@@ -89,12 +98,12 @@ class FitnessRepository {
   }
 
   Future<void> saveTodayMeals(List<MealLog> meals) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.setString(_keyMeals + todayDate, jsonEncode(meals.map((m) => m.toJson()).toList()));
   }
 
   Future<List<CompletedActivity>> getWorkouts() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final jsonString = prefs.getString(_keyWorkouts);
     if (jsonString != null) {
       try {
@@ -123,12 +132,12 @@ class FitnessRepository {
   }
 
   Future<void> saveWorkouts(List<CompletedActivity> workouts) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.setString(_keyWorkouts, jsonEncode(workouts.map((w) => w.toJson()).toList()));
   }
 
   Future<List<GoalAchievement>> getAchievements() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     final jsonString = prefs.getString(_keyAchievements);
     if (jsonString != null) {
       try {
@@ -171,32 +180,32 @@ class FitnessRepository {
   }
 
   Future<void> saveAchievements(List<GoalAchievement> achievements) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.setString(_keyAchievements, jsonEncode(achievements.map((a) => a.toJson()).toList()));
   }
 
   Future<bool> isDarkMode() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     return prefs.getBool(_keyDarkMode) ?? true;
   }
 
   Future<void> setDarkMode(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.setBool(_keyDarkMode, value);
   }
 
   Future<bool> getNotificationsEnabled() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     return prefs.getBool(_keyNotifications) ?? true;
   }
 
   Future<void> setNotificationsEnabled(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.setBool(_keyNotifications, value);
   }
 
   Future<void> clearAllData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.clear();
   }
 }
