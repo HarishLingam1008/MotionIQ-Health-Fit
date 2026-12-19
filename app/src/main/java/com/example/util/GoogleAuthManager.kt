@@ -51,7 +51,7 @@ data class GoogleAuthUser(
 object GoogleAuthManager {
 
     private const val TAG = "MotionIQ_Auth"
-    private const val DEFAULT_FALLBACK_CLIENT_ID = "759280009859-ceglqtg85m6pi07d7vquhogri4t3q9s4.apps.googleusercontent.com"
+    private const val DEFAULT_FALLBACK_CLIENT_ID = "1021970209943-bq8sisojjaq74pjiov28casq7mnu019i.apps.googleusercontent.com"
 
     /**
      * Unwraps a Context to find its parent Activity if available.
