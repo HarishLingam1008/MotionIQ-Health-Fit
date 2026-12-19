@@ -16,7 +16,8 @@ class StepRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double percent = (currentSteps / goalSteps).clamp(0.0, 1.0);
+    final double percent =
+        goalSteps > 0 ? (currentSteps / goalSteps).clamp(0.0, 1.0) : 0.0;
 
     return GestureDetector(
       onTap: onTap,

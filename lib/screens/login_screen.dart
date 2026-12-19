@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import '../main.dart' show firebaseInitErrorProvider;
 import '../providers/auth_provider.dart';
 import '../utils/app_theme.dart';
 
@@ -11,6 +12,8 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final authControllerState = ref.watch(authControllerProvider);
     final authController = ref.read(authControllerProvider.notifier);
+    final firebaseInitError = ref.watch(firebaseInitErrorProvider);
+    final bannerError = authControllerState.errorMessage ?? firebaseInitError;
 
     return Scaffold(
       body: SafeArea(
@@ -40,7 +43,7 @@ class LoginScreen extends ConsumerWidget {
                 Text(
                   'MotionIQ',
                   style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.extrabold,
+                        fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
                       ),
                 ),
@@ -89,7 +92,7 @@ class LoginScreen extends ConsumerWidget {
                         const SizedBox(height: 24),
 
                         // Error Banner if any
-                        if (authControllerState.errorMessage != null) ...[
+                        if (bannerError != null) ...[
                           Container(
                             width: double.infinity,
                             margin: const EdgeInsets.only(bottom: 16),
@@ -108,7 +111,7 @@ class LoginScreen extends ConsumerWidget {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    authControllerState.errorMessage!,
+                                    bannerError,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: Theme.of(context)
@@ -167,7 +170,7 @@ class LoginScreen extends ConsumerWidget {
                                         'G',
                                         style: TextStyle(
                                           color: AppTheme.primaryBlue,
-                                          fontWeight: FontWeight.black,
+                                          fontWeight: FontWeight.w900,
                                           fontSize: 16,
                                         ),
                                       ),

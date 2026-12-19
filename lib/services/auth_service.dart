@@ -1,16 +1,48 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  static const String _webClientId =
+      '759280009859-ceglqtg85m6pi07d7vquhogri4t3q9s4.apps.googleusercontent.com';
 
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
-  User? get currentUser => _auth.currentUser;
+  FirebaseAuth? get _auth =>
+      Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null;
+
+  bool get isFirebaseReady => _auth != null;
+
+  GoogleSignIn? _googleSignIn;
+
+  GoogleSignIn get _mobileGoogleSignIn =>
+      _googleSignIn ??= GoogleSignIn(clientId: kIsWeb ? _webClientId : null);
+
+  Stream<User?> get authStateChanges {
+    final auth = _auth;
+    if (auth == null) {
+      return Stream<User?>.value(null);
+    }
+    return auth.authStateChanges();
+  }
+
+  User? get currentUser => _auth?.currentUser;
 
   Future<UserCredential?> signInWithGoogle() async {
+    final auth = _auth;
+    if (auth == null) {
+      throw 'Firebase is not configured for this build. Configure Firebase Web options and rebuild.';
+    }
+
     try {
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+      if (kIsWeb) {
+        final provider = GoogleAuthProvider();
+        provider.addScope('email');
+        provider.addScope('profile');
+        return await auth.signInWithPopup(provider);
+      }
+
+      final GoogleSignInAccount? googleUser =
+          await _mobileGoogleSignIn.signIn();
       if (googleUser == null) return null; // Cancelled flow
 
       final GoogleSignInAuthentication googleAuth =
@@ -21,7 +53,7 @@ class AuthService {
         idToken: googleAuth.idToken,
       );
 
-      return await _auth.signInWithCredential(credential);
+      return await auth.signInWithCredential(credential);
     } on FirebaseAuthException catch (e) {
       throw 'FirebaseException (${e.code}): ${e.message ?? e.toString()}';
     } catch (e) {
@@ -30,8 +62,13 @@ class AuthService {
   }
 
   Future<UserCredential> signInAnonymously() async {
+    final auth = _auth;
+    if (auth == null) {
+      throw 'Firebase is not configured for this build. Configure Firebase Web options and rebuild.';
+    }
+
     try {
-      return await _auth.signInAnonymously();
+      return await auth.signInAnonymously();
     } on FirebaseAuthException catch (e) {
       throw 'FirebaseException (${e.code}): ${e.message ?? e.toString()}';
     } catch (e) {
@@ -41,8 +78,10 @@ class AuthService {
 
   Future<void> signOut() async {
     try {
-      await _googleSignIn.signOut();
+      if (!kIsWeb) {
+        await _mobileGoogleSignIn.signOut();
+      }
     } catch (_) {}
-    await _auth.signOut();
+    await _auth?.signOut();
   }
 }

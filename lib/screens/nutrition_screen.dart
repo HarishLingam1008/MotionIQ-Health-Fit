@@ -80,7 +80,9 @@ class NutritionScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     LinearProgressIndicator(
-                      value: (totalCal / targetCal).clamp(0.0, 1.0),
+                      value: targetCal > 0
+                          ? (totalCal / targetCal).clamp(0.0, 1.0)
+                          : 0.0,
                       color: AppTheme.accentOrange,
                       backgroundColor: AppTheme.accentOrange.withOpacity(0.15),
                       minHeight: 10,

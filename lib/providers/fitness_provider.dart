@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/user_profile.dart';
 import '../models/daily_activity.dart';
@@ -78,24 +77,30 @@ class FitnessNotifier extends StateNotifier<FitnessState> {
     loadInitialData();
   }
 
-  Future<void> loadInitialData() async {
-    final profile = await _repo.getUserProfile();
-    final todayAct = await _repo.getTodayActivity();
-    final meals = await _repo.getTodayMeals();
-    final workouts = await _repo.getWorkouts();
-    final achievements = await _repo.getAchievements();
-    final darkMode = await _repo.isDarkMode();
-    final notifs = await _repo.getNotificationsEnabled();
+  String get todayDate => _repo.todayDate;
 
-    state = state.copyWith(
-      profile: profile,
-      todayActivity: todayAct,
-      meals: meals,
-      workouts: workouts,
-      achievements: achievements,
-      isDarkMode: darkMode,
-      notificationsEnabled: notifs,
-    );
+  Future<void> loadInitialData() async {
+    try {
+      final profile = await _repo.getUserProfile();
+      final todayAct = await _repo.getTodayActivity();
+      final meals = await _repo.getTodayMeals();
+      final workouts = await _repo.getWorkouts();
+      final achievements = await _repo.getAchievements();
+      final darkMode = await _repo.isDarkMode();
+      final notifs = await _repo.getNotificationsEnabled();
+
+      state = state.copyWith(
+        profile: profile,
+        todayActivity: todayAct,
+        meals: meals,
+        workouts: workouts,
+        achievements: achievements,
+        isDarkMode: darkMode,
+        notificationsEnabled: notifs,
+      );
+    } catch (_) {
+      // Keep default state if browser storage is unavailable
+    }
   }
 
   void addSteps(int count) {

@@ -1,8 +1,12 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:go_router/go_router.dart';
 
+import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/fitness_provider.dart';
 import 'screens/login_screen.dart';
@@ -14,18 +18,46 @@ import 'screens/settings_screen.dart';
 import 'screens/main_shell_screen.dart';
 import 'utils/app_theme.dart';
 
-void main() async {
+final firebaseInitErrorProvider = Provider<String?>((ref) => null);
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    debugPrint('FlutterError: ${details.exceptionAsString()}');
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    debugPrint('Uncaught platform error: $error\n$stack');
+    return true;
+  };
+
+  String? firebaseInitError;
   try {
-    await Firebase.initializeApp();
-  } catch (e) {
-    debugPrint('Firebase initialization warning: $e');
+    final options = DefaultFirebaseOptions.currentPlatformOrNull;
+    if (kIsWeb) {
+      if (options == null) {
+        firebaseInitError =
+            'Firebase Web config is missing. Run flutterfire configure or build with --dart-define=FIREBASE_API_KEY=... and --dart-define=FIREBASE_WEB_APP_ID=...';
+        debugPrint(firebaseInitError);
+      } else {
+        await Firebase.initializeApp(options: options);
+      }
+    } else {
+      await Firebase.initializeApp();
+    }
+  } catch (e, stack) {
+    firebaseInitError = 'Firebase initialization failed: $e';
+    debugPrint('$firebaseInitError\n$stack');
   }
 
   runApp(
-    const ProviderScope(
-      child: MotionIQApp(),
+    ProviderScope(
+      overrides: [
+        firebaseInitErrorProvider.overrideWithValue(firebaseInitError),
+      ],
+      child: const MotionIQApp(),
     ),
   );
 }
@@ -35,8 +67,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: '/login',
+    errorBuilder: (context, state) => const LoginScreen(),
     redirect: (context, state) {
-      final user = authState.value;
+      final user = authState.valueOrNull;
       final loggingIn = state.matchedLocation == '/login';
 
       if (user == null) {
